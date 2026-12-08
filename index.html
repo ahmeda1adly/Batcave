@@ -31,4 +31,6 @@ small{color:var(--dim)}td{padding:4px 12px 4px 0}
 <section><h2>Reflection</h2><label>What went well, what didn’t, what you learned<textarea data-k="note" rows="5"></textarea></label></section>
 <section><h2>Targets</h2><label>Water (ml per day)<input data-t="water" type="number"></label><label>Steps per day<input data-t="steps" type="number"></label><label>Sleep hours<input data-t="sleep" type="number" step="0.5"></label><small>Changes apply from today. Earlier days keep their old targets.</small></section>
 <section><h2>Backup</h2><div class="row"><button id="exp">Export backup</button><label>Restore<input id="imp" type="file" accept=".json"></label></div><small>The backup file is not encrypted. Keep it somewhere private.</small></section>
-<script src="app.js"></script></body></html>
+<style>#rep img{max-width:100%;border-radius:8px}#rep table{width:100%}@media print{body>*:not(#rep),#rep button,#rep input,#list{display:none!important}:root,:root.light{--bg:#fff;--panel:#fff;--ink:#000;--dim:#444}}</style>
+<section id="rep"><h2>Weekly reports</h2><div id="list"></div><div id="view"></div></section>
+<script src="app.js"></script><script src="report.js"></script><script src="extra.js"></script></body></html>

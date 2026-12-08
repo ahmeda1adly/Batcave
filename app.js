@@ -41,5 +41,5 @@ $('#imp').onchange=async e=>{try{const b=JSON.parse(await e.target.files[0].text
 const open=indexedDB.open('BATCAVE',1);
 open.onupgradeneeded=()=>{open.result.createObjectStore('days',{keyPath:'date'});open.result.createObjectStore('meta',{keyPath:'id'})};
 open.onerror=fail;
-open.onsuccess=async()=>{db=open.result;(await read('days')).forEach(d=>days[d.date]=d);cfg=(await read('meta'))[0]||cfg;render();navigator.storage?.persist()};
+open.onsuccess=async()=>{db=open.result;(await read('days')).forEach(d=>days[d.date]=d);cfg=(await read('meta')).find(x=>x.id==='cfg')||cfg;render();navigator.storage?.persist()};
 navigator.serviceWorker?.register('sw.js');
