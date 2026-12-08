@@ -3,10 +3,10 @@ const TYPES={
  goal:['Goals','Plan','Goal*','Category','Start:date','Deadline:date','Milestones:area','Progress %:number','Status:Active|Paused|Completed|Abandoned'],
  task:['Calendar and tasks','Plan','Title*','Date:date','Time:time','Kind:Task|Study|Workout|Deadline|Rest day','Status:Planned|Done|Cancelled'],
  workout:['Workouts','Log','Exercise or session*','Date:date','Type:Weights|Dumbbells|Bodyweight|Cardio|Other','Sets:number','Reps:number','Weight kg:number','Minutes:number','Difficulty 1-5:number','Notes:area'],
- meal:['Meals','Log','Meal or food*','Date:date','Portion','Protein g:number','Carbs g:number','Fat g:number','Fibre g:number'],
+ meal:['Meals','Log','Meal or food*','Date:date','Slot:Breakfast|Lunch|Dinner|Snack','Portion','Calories:number','Protein g:number','Carbs g:number','Fat g:number','Fibre g:number'],
  lecture:['Lectures','Study','Topic*','Subject:'+SUB,'Date:date','Status:Planned|Started|Completed','Minutes:number','Focus 1-5:number','Confidence 1-5:number','Revise:No|Yes','Notes:area'],
  body:['Body measurements (optional)','Log','What you measured*','Date:date','Value','Notes:area']};
-const WD='Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday';Object.assign(TYPES,{plan:['Workout plans','Log','Plan name*','Day:'+WD,'Exercises:area','Status:Active|Paused'],food:['My foods','Log','Food*','Portion','Protein g:number','Carbs g:number','Fat g:number','Fibre g:number'],card:['Flashcards','Study','Question*','Answer:area','Subject:'+SUB],note:['Notes','Plan','Title*','Text:area']});
+const WD='Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday';Object.assign(TYPES,{plan:['Workout plans','Log','Plan name*','Day:'+WD,'Exercises:area','Status:Active|Paused'],food:['My foods','Log','Food*','Portion','Calories:number','Protein g:number','Carbs g:number','Fat g:number','Fibre g:number'],card:['Flashcards','Study','Question*','Answer:area','Subject:'+SUB],note:['Notes','Plan','Title*','Text:area']});
 let items={};
 const tabs=el('nav');tabs.style.cssText='position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--panel);padding:6px;gap:4px';
 document.body.style.paddingBottom='80px';
@@ -25,7 +25,7 @@ for(const[type,[title,page,...fields]]of Object.entries(TYPES)){
    if(kind.includes('|'))kind.split('|').forEach(o=>el('option',o,i));else if(kind!=='area'){i.type=kind;if(kind==='number'){i.min=0;i.step='any'}}
    i.value=item?.v[name]??(kind==='date'&&name==='Date'?key(new Date()):kind.includes('|')?kind.split('|')[0]:'');return[name,i]});
   el('button','Save',form).onclick=()=>{if(!inputs[0][1].value.trim())return alert('Fill in the first field.');
-   const now=new Date().toISOString(),x={id:item?.id||`item:${type}:${Date.now()}`,type,created:item?.created||now,edited:now,v:Object.fromEntries(inputs.map(([n,i])=>[n,i.value]))};
+   const now=new Date().toISOString(),x={photo:item?.photo,id:item?.id||`item:${type}:${Date.now()}`,type,created:item?.created||now,edited:now,v:Object.fromEntries(inputs.map(([n,i])=>[n,i.value]))};
    items[x.id]=x;put('meta',x);form.replaceChildren();draw()};
   el('button','Cancel',form).onclick=()=>form.replaceChildren();
   if(item)el('button','Delete',form).onclick=()=>{if(!confirm('Delete this entry?'))return;delete items[item.id];db.transaction('meta','readwrite').objectStore('meta').delete(item.id);form.replaceChildren();draw()};

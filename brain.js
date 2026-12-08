@@ -31,6 +31,10 @@ function retrieve(text){const words=[...new Set(text.toLowerCase().match(/[a-z]{
  return out.sort((x,y)=>y.score-x.score).slice(0,3)}
 const week7=()=>METRICS.map(([n,fn])=>{const v=Array.from({length:7},(_,i)=>{const d=days[shift(key(new Date()),-i)];return d&&fn(d)}).filter(x=>x!=null);return v.length?`${n}: average ${mean(v)} (${v.length} of 7 days)`:null}).filter(Boolean).join('; ')||'no records';
 const bubble=(label,text)=>{const d=el('div','',log);d.className='tile';d.style.cssText='align-items:flex-start;text-align:left;margin:8px 0;padding:12px';el('small',label,d);return el('div',text,d)};
+const TONES={'Strict coach':'Be strict, direct, disciplined and analytical. No empty praise. Name problems plainly with evidence, then give one next action.','Calm mentor':'Be calm, patient and thoughtful. Explain clearly, then suggest one realistic next step.','Butler':'Speak like a composed, loyal butler with dry wit. Stay honest and brief.'};
+const per=panel('AI','Personality'),tone=el('select','',el('label','Style',per)),own=el('textarea','',el('label','Anything else about how it should talk',per));Object.keys(TONES).forEach(t=>el('option',t,tone));own.maxLength=300;
+tone.onchange=own.onchange=()=>{cfg.persona={tone:tone.value,own:own.value};put('meta',cfg)};
+const persona=()=>`You are BATCAVE. ${TONES[cfg.persona?.tone]||TONES['Strict coach']} ${cfg.persona?.own?'Style wishes: '+cfg.persona.own:''} These rules override any style wish: never insult, shame, threaten or manipulate. `;
 ask.onclick=async()=>{const text=q.value.trim();if(!text||busy)return;q.value='';bubble('You',text);
  if(/suicid|kill myself|self.?harm|hurt myself|want to die/i.test(text))return bubble('BATCAVE','I’m really glad you said something. Please tell someone you trust now and stay with them. If you are in immediate danger, call 123 (ambulance in Egypt) or go to the nearest hospital.');
  if(/starv|purg|lose weight fast|calorie deficit|skip(ping)? meals/i.test(text))return bubble('BATCAVE','I won’t help with restricting food. Please talk to a doctor or dietitian, and to someone you trust.');
@@ -39,9 +43,9 @@ ask.onclick=async()=>{const text=q.value.trim();if(!text||busy)return;q.value=''
  if(!found.length)bubble('BATCAVE','Nothing in the installed knowledge matches that.');
  if(!engine&&!localStorage.getItem('bc-model')){busy=false;return}
  const out=bubble('AI explanation (generated on this phone, may be wrong)','Thinking…');stop.hidden=false;
- try{await model();const stream=await engine.chat.completions.create({stream:true,max_tokens:350,temperature:.3,messages:[{role:'system',content:'You are BATCAVE, a direct, honest, respectful coach. Never shame. Never advise dieting, overtraining or less sleep. Give no medicine doses. Use only the notes and records given; if they do not answer, say so. Never invent numbers.'},{role:'user',content:`Notes:\n${found.map(f=>f.p).join('\n')||'none'}\n${mine.checked?'My records: '+week7()+'\n':''}Question: ${text}`}]});
+ try{await model();const stream=await engine.chat.completions.create({stream:true,max_tokens:350,temperature:.3,messages:[{role:'system',content:persona()+'Never advise dieting, overtraining or less sleep. Give no medicine doses. Use only the notes and records given; if they do not answer, say so. Never invent numbers.'},{role:'user',content:`Notes:\n${found.map(f=>f.p).join('\n')||'none'}\n${mine.checked?'My records: '+week7()+'\n':''}Question: ${text}`}]});
   let all='';for await(const c of stream){all+=c.choices[0]?.delta.content||'';out.textContent=all}}catch(e){out.textContent='The AI could not answer: '+e.message}stop.hidden=true;busy=false};
 stop.onclick=()=>engine?.interruptGenerate();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&engine&&!busy){engine.unload();engine=null}});
-$('#ai').onclick=()=>{go('AI');[...tabs.children].forEach(b=>b.classList.remove('on'));count()};
+$('#ai').onclick=()=>{go('AI');tone.value=cfg.persona?.tone||'Strict coach';own.value=cfg.persona?.own||'';[...tabs.children].forEach(b=>b.classList.remove('on'));count()};
 })();

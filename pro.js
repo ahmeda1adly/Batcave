@@ -4,7 +4,7 @@ el('h1','BATCAVE',veil);const dots=el('div','',veil),pad=el('div','',veil);dots.
 const dot=m=>dots.textContent=m||'●'.repeat(code.length)||'Enter PIN';
 ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(n=>{const b=el('button',n,pad);if(!n){b.style.visibility='hidden';return}
  b.onclick=async()=>{code=n==='⌫'?code.slice(0,-1):code+n;dot();const c=code;
-  if(c.length>=4&&await hash(cfg.pin.salt+c)===cfg.pin.h){code='';veil.hidden=true;dot()}else if(c===code&&c.length>=12){code='';dot('Wrong PIN')}}});
+  if(c.length>=4&&await hash(cfg.pin.salt+c)===cfg.pin.h){code='';veil.classList.add('open');setTimeout(()=>{veil.hidden=true;veil.classList.remove('open')},450);dot()}else if(c===code&&c.length>=12){code='';dot('Wrong PIN')}}});
 el('button','Clear',veil).onclick=()=>{code='';dot()};dot();
 document.addEventListener('visibilitychange',()=>{code='';dot()});
 

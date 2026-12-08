@@ -7,7 +7,7 @@ document.querySelectorAll('h2').forEach(h=>HEAD[h.textContent]&&h.prepend(icon(H
 const quick=el('div');quick.className='stories';quick.dataset.page='Today';$('#prev').parentElement.before(quick);
 const jump=k=>$(`[data-k="${k}"]`).closest('section').scrollIntoView({behavior:'smooth'});
 const addTo=title=>{go('Log');const s=[...document.querySelectorAll('section')].find(x=>x.querySelector('h2')?.textContent===title);s.querySelector('button').click()};
-[['Water','water',()=>{sel=key(new Date());set('water',(days[sel]?.water||0)+250)}],['Sleep','sleep',()=>jump('bed')],['Steps','steps',()=>jump('steps')],['Prayer','sun',()=>jump('Fajr')],['Study','Study',()=>jump('Arabic')],['Workout','Log',()=>addTo('Workouts')],['Meal','meal',()=>addTo('Meals')],['Reflect','note',()=>jump('note')]]
+[['Water','water',()=>{sel=key(new Date());set('water',(days[sel]?.water||0)+250)}],['Sleep','sleep',()=>jump('bed')],['Steps','steps',()=>jump('steps')],['Prayer','sun',()=>jump('Fajr')],['Study','Study',()=>jump('Arabic')],['Workout','Log',()=>addTo('Workouts')],['Meal','meal',()=>$('[data-food]').click()],['Reflect','note',()=>jump('note')]]
  .forEach(([name,i,fn])=>{const b=el('button','',quick);el('span','',b).append(icon(i));b.append(name==='Water'?'+250 ml':name);b.onclick=fn});
 const rings=panel('Today','Daily targets',agenda),pray=panel('Today','Prayer times',agenda);pray.querySelector('h2').prepend(icon('sun'));
 const ringBox=el('div','',rings),prayBox=el('div','',pray),prayNote=el('small','',pray);ringBox.className=prayBox.className='grid';times.hidden=true;
