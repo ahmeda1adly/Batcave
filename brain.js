@@ -1,0 +1,45 @@
+(()=>{
+const TITLES=`Human body|Organ (biology)|Nervous system|Human brain|Circulatory system|Heart|Respiratory system|Lung|Human digestive system|Liver|Kidney|Endocrine system|Hormone|Immune system|Human skeleton|Joint|Skeletal muscle|Human development (biology)|Ageing|Sleep|Circadian rhythm|Sleep hygiene|Common cold|Influenza|Asthma|Diabetes|Hypertension|Anemia|Migraine|Acne|First aid|Cardiopulmonary resuscitation|Choking|Burn|Heat stroke|Preventive healthcare|Vaccine|Medical terminology|Medical test|Blood test|Medical imaging|Medical diagnosis|Public health|Hygiene|Hand washing|Pharmacology|Medication|Antibiotic|Microbiology|Bacteria|Virus|Immunology|Cardiology|Neurology|Dermatology|Endocrinology|Gastroenterology|Pulmonology|Orthopedic surgery|Psychiatry|Emergency medicine|Evidence-based medicine
+|Human nutrition|Clinical nutrition|Vitamin|Mineral (nutrient)|Protein (nutrient)|Amino acid|Carbohydrate|Fat|Dietary fiber|Digestion|Drinking water|Electrolyte|Food composition data|Nutrition facts label|Food safety|Food preservation|Meal preparation|Dietary Reference Intake|Sports nutrition|List of diet and nutrition misconceptions|Mediterranean diet|Vegetarianism|Cooking|Malnutrition|Metabolism|Food science|Nutritional epidemiology|Food allergy|Food intolerance|Healthy diet
+|Muscle|List of skeletal muscles of the human body|Muscle hypertrophy|Strength training|Aerobic exercise|Endurance|Stretching|Flexibility (anatomy)|Biomechanics|Progressive overload|Exercise|Physical fitness|Weight training|Dumbbell|Bodyweight exercise|Squat (exercise)|Deadlift|Push-up|Pull-up (exercise)|Bench press|Lunge (exercise)|Plank (exercise)|Sports injury|Warming up|Cooling down|Training
+|Discipline|Habit|Self-awareness|Personality psychology|Decision-making|Cognitive bias|List of cognitive biases|Memory|Attention|Emotional self-regulation|Social psychology|Communication|Mental health|Psychological resilience|Cognitive psychology|Behaviorism|Developmental psychology|Cognitive behavioral therapy|Stress (biology)|Anxiety|Human behavior|Psychological testing|Mental disorder|Major depressive disorder|Attention deficit hyperactivity disorder|Obsessive–compulsive disorder|Research design
+|Note-taking|Mnemonic|Method of loci|Spaced repetition|Testing effect|Cal Newport|Test preparation|Learning styles|Procrastination|Study skills|Learning|Error analysis (mathematics)|Time management|Time blocking|Goal setting|Project management|Personal information management|Work–life balance|Pomodoro Technique|Motivation|Leadership|Moral responsibility|Self-confidence|Ethics|Introspection|Philosophy of life|Problem solving
+|Biology|Astronomy|Space exploration|Physics|Chemistry|Geology|Climatology|Ecology|Evolution|Genetics|Neuroscience|Scientific method|Timeline of scientific discoveries|Scientist|Isaac Newton|Albert Einstein|Marie Curie|Ibn al-Haytham|Charles Darwin
+|Housekeeping|Laundry|Professional organizing|Personal grooming|Clothing|Consumer protection|Household|Budget|Home repair|Travel|Luggage`.replace(/\n/g,'').split('|');
+let ldb,arts=[],engine,busy;
+const ready=new Promise((ok,no)=>{const r=indexedDB.open('BATCAVE-library',1);r.onupgradeneeded=()=>r.result.createObjectStore('a',{keyPath:'title'});r.onsuccess=()=>{ldb=r.result;ok()};r.onerror=no});
+const tx=(m,fn)=>new Promise((ok,no)=>{const t=ldb.transaction('a',m),r=fn(t.objectStore('a'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=no});
+const chatS=panel('AI','Ask BATCAVE'),log=el('div','',chatS),q=el('textarea','',chatS);q.placeholder='Ask about health, training, study…';
+const mine=el('input','',el('label','Include my last 7 days',chatS));mine.type='checkbox';mine.style.cssText='width:24px;min-height:24px;margin-left:8px';
+const ask=el('button','Ask',chatS),stop=el('button','Stop',chatS);ask.style.width=stop.style.width='100%';stop.hidden=true;
+const setup=panel('AI','Offline setup'),status=el('p','',setup),getK=el('button','Install knowledge',setup),getM=el('button','Load AI model',setup);getK.style.width=getM.style.width='100%';
+const count=async()=>{await ready;arts=await tx('readonly',s=>s.getAll());status.textContent=`Knowledge: ${arts.length} articles. AI model: ${engine?'loaded':'not loaded'}.`};
+getK.onclick=async()=>{await count();const need=TITLES.filter(t=>!arts.some(a=>a.ask===t));if(!need.length)return alert('Knowledge is installed.');
+ if(!confirm(`Download ${need.length} Wikipedia articles (about 10 MB)? Keep the app open.`))return;getK.disabled=true;let n=0,bad=0;
+ for(const t of need){status.textContent=`Downloading ${++n} of ${need.length}`;try{const r=await fetch('https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&redirects=1&prop=extracts|revisions|info&explaintext=1&rvprop=ids&inprop=url&titles='+encodeURIComponent(t));const p=(await r.json()).query.pages[0];if(!p.extract)throw 0;await tx('readwrite',s=>s.put({title:p.title,ask:t,text:p.extract,rev:p.revisions[0].revid,url:p.fullurl,saved:key(new Date())}))}catch{bad++}await new Promise(r=>setTimeout(r,200))}
+ getK.disabled=false;await count();if(bad)status.textContent+=` ${bad} failed; tap again to retry.`};
+async function model(){if(engine)return;const a=await navigator.gpu?.requestAdapter();if(!a)throw new Error('WebGPU is not available.');
+ const lib=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm');
+ engine=await lib.CreateMLCEngine(`Llama-3.2-1B-Instruct-q4f${a.features.has('shader-f16')?16:32}_1-MLC`,{initProgressCallback:p=>status.textContent=p.text})}
+getM.onclick=async()=>{if(!localStorage.getItem('bc-model')&&!confirm('First time downloads roughly 700 MB or more. Use Wi-Fi. Continue?'))return;getM.disabled=true;try{await model();localStorage.setItem('bc-model','1');await count()}catch(e){status.textContent='Model failed to load: '+e.message}getM.disabled=false};
+const STOP=new Set('what how does the and are is for with about can you your my why when which should tell explain me do of to in a an i'.split(' '));
+function retrieve(text){const words=[...new Set(text.toLowerCase().match(/[a-z]{3,}/g)||[])].filter(w=>!STOP.has(w));if(!words.length)return[];const out=[];
+ for(const a of arts){const t=a.title.toLowerCase(),boost=words.filter(w=>t.includes(w)).length*3;
+  for(const p of a.text.split('\n')){if(p.length<150)continue;const low=p.toLowerCase(),hit=words.filter(w=>low.includes(w)).length;if(hit>=Math.min(2,words.length)||(hit&&boost))out.push({a,p:p.slice(0,700),score:hit*2+boost})}}
+ return out.sort((x,y)=>y.score-x.score).slice(0,3)}
+const week7=()=>METRICS.map(([n,fn])=>{const v=Array.from({length:7},(_,i)=>{const d=days[shift(key(new Date()),-i)];return d&&fn(d)}).filter(x=>x!=null);return v.length?`${n}: average ${mean(v)} (${v.length} of 7 days)`:null}).filter(Boolean).join('; ')||'no records';
+const bubble=(label,text)=>{const d=el('div','',log);d.className='tile';d.style.cssText='align-items:flex-start;text-align:left;margin:8px 0;padding:12px';el('small',label,d);return el('div',text,d)};
+ask.onclick=async()=>{const text=q.value.trim();if(!text||busy)return;q.value='';bubble('You',text);
+ if(/suicid|kill myself|self.?harm|hurt myself|want to die/i.test(text))return bubble('BATCAVE','I’m really glad you said something. Please tell someone you trust now and stay with them. If you are in immediate danger, call 123 (ambulance in Egypt) or go to the nearest hospital.');
+ if(/starv|purg|lose weight fast|calorie deficit|skip(ping)? meals/i.test(text))return bubble('BATCAVE','I won’t help with restricting food. Please talk to a doctor or dietitian, and to someone you trust.');
+ busy=true;await count();const found=retrieve(text);
+ found.forEach(f=>{const d=bubble('Wikipedia information: '+f.a.title+' (CC BY-SA 4.0)',f.p),l=el('a','Source',d.parentElement);l.href=f.a.url;l.target='_blank';l.style.color='var(--mark)'});
+ if(!found.length)bubble('BATCAVE','Nothing in the installed knowledge matches that.');
+ if(!engine&&!localStorage.getItem('bc-model')){busy=false;return}
+ const out=bubble('AI explanation (generated on this phone, may be wrong)','Thinking…');stop.hidden=false;
+ try{await model();const stream=await engine.chat.completions.create({stream:true,max_tokens:350,temperature:.3,messages:[{role:'system',content:'You are BATCAVE, a direct, honest, respectful coach. Never shame. Never advise dieting, overtraining or less sleep. Give no medicine doses. Use only the notes and records given; if they do not answer, say so. Never invent numbers.'},{role:'user',content:`Notes:\n${found.map(f=>f.p).join('\n')||'none'}\n${mine.checked?'My records: '+week7()+'\n':''}Question: ${text}`}]});
+  let all='';for await(const c of stream){all+=c.choices[0]?.delta.content||'';out.textContent=all}}catch(e){out.textContent='The AI could not answer: '+e.message}stop.hidden=true;busy=false};
+stop.onclick=()=>engine?.interruptGenerate();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&engine&&!busy){engine.unload();engine=null}});
+$('#ai').onclick=()=>{go('AI');[...tabs.children].forEach(b=>b.classList.remove('on'));count()};
+})();
