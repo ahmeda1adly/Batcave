@@ -6,6 +6,7 @@ const TYPES={
  meal:['Meals','Log','Meal or food*','Date:date','Portion','Protein g:number','Carbs g:number','Fat g:number','Fibre g:number'],
  lecture:['Lectures','Study','Topic*','Subject:'+SUB,'Date:date','Status:Planned|Started|Completed','Minutes:number','Focus 1-5:number','Confidence 1-5:number','Revise:No|Yes','Notes:area'],
  body:['Body measurements (optional)','Log','What you measured*','Date:date','Value','Notes:area']};
+const WD='Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday';Object.assign(TYPES,{plan:['Workout plans','Log','Plan name*','Day:'+WD,'Exercises:area','Status:Active|Paused'],food:['My foods','Log','Food*','Portion','Protein g:number','Carbs g:number','Fat g:number','Fibre g:number'],card:['Flashcards','Study','Question*','Answer:area','Subject:'+SUB],note:['Notes','Plan','Title*','Text:area']});
 let items={};
 const tabs=el('nav');tabs.style.cssText='position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--panel);padding:6px;gap:4px';
 document.body.style.paddingBottom='80px';
