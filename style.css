@@ -1,0 +1,21 @@
+:root{--bg:#000;--panel:#121212;--ink:#f5f5f5;--dim:#a0a0a0;--line:#2a2a2a;--mark:#e0b44c}
+:root.light{--bg:#fafafa;--panel:#fff;--ink:#111;--dim:#6b6b6b;--line:#e4e4e4;--mark:#8a6508}
+body,button,input,select,textarea{font-family:"Helvetica Neue",Helvetica,Arimo,Arial,sans-serif}
+body{padding:0 12px 90px}[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+h1{font-size:1.5rem;letter-spacing:-.02em}h2{display:flex;gap:8px;align-items:center;font-size:1rem}
+section{border:1px solid var(--line);border-radius:16px;padding:16px}
+button{border-radius:10px;font-weight:600}input,select,textarea{border-radius:10px;margin-top:4px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#week button{border-radius:50%;aspect-ratio:1;min-height:0;font-size:12px;border:2px solid var(--line)}
+#week .logged{border:2px solid var(--mark)}#week .on{background:var(--ink);color:var(--bg)}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.stories button{background:none;border:0;padding:0;min-width:64px;font-size:11px;font-weight:400}
+.stories span{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--mark);background:var(--panel)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tile b{font-size:1.15rem}.tile small{font-size:11px}.tile.next{background:var(--mark);color:var(--bg);border-color:var(--mark)}.tile.next small{color:var(--bg)}
+.ring{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--mark) calc(var(--p)*1%),var(--line) 0)}
+.ring i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--bg);font-style:normal;font-weight:700;font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.cal button{padding:0;border:0;min-height:40px}.cal .has{border-bottom:3px solid var(--mark)}
+nav{border-top:1px solid var(--line)}nav button{display:flex;flex-direction:column;align-items:center;border:0!important;background:none;font-size:10px!important;color:var(--dim)}nav button.on{color:var(--ink)}
