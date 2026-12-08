@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BATCAVE</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#12161d;--panel:#1b212b;--ink:#e8ebf0;--dim:#98a2b3;--line:#303949;--mark:#d9b45a;color-scheme:dark}
+:root.light{--bg:#eef0f3;--panel:#fff;--ink:#171c25;--dim:#586274;--line:#d5dae2;--mark:#80600f;color-scheme:light}
+*{box-sizing:border-box}body{margin:0 auto;max-width:34rem;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1,h2{font-family:sans-serif-condensed,system-ui;margin:0}h2{font-size:1.15rem;margin-bottom:8px}
+header,.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+section{background:var(--panel);border-radius:12px;padding:14px;margin-top:12px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:46px;padding:8px 10px}
+input,select,textarea{width:100%}label{display:block;margin-top:8px;color:var(--dim)}label>*{color:var(--ink)}
+#week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}#week button{padding:4px 0}
+#week .logged{border-bottom:4px solid var(--mark)}#week .on{border-color:var(--mark);background:var(--panel)}
+small{color:var(--dim)}td{padding:4px 12px 4px 0}
+</style></head><body>
+<header><h1>BATCAVE</h1><button id="theme">Theme</button></header>
+<p id="msg" role="status"></p>
+<div class="row"><button id="prev">Previous</button><b id="range"></b><button id="next">Next</button></div>
+<div id="week"></div>
+<section><h2>Week so far</h2><table id="sum"></table><small>Averages use recorded days only. Blank means missing, not zero.</small></section>
+<h2 id="title" style="margin-top:20px"></h2><small id="stamp"></small>
+<section><h2>Water, steps, energy</h2><div class="row"><button data-add="250">+250 ml</button><button data-add="500">+500 ml</button></div>
+<label>Water (ml)<input data-k="water" type="number" min="0"></label>
+<label>Steps<input data-k="steps" type="number" min="0"></label>
+<label>Energy, 1 to 5<input data-k="energy" type="number" min="1" max="5"></label></section>
+<section><h2>Sleep</h2><label>Bedtime<input data-k="bed" type="time"></label><label>Wake-up<input data-k="wake" type="time"></label>
+<label>Quality, 1 to 5<input data-k="quality" type="number" min="1" max="5"></label></section>
+<section><h2>Prayers</h2><div id="prayers"></div></section>
+<section><h2>Study minutes</h2><div id="study"></div></section>
+<section><h2>Reflection</h2><label>What went well, what didn’t, what you learned<textarea data-k="note" rows="5"></textarea></label></section>
+<section><h2>Targets</h2><label>Water (ml per day)<input data-t="water" type="number"></label><label>Steps per day<input data-t="steps" type="number"></label><label>Sleep hours<input data-t="sleep" type="number" step="0.5"></label><small>Changes apply from today. Earlier days keep their old targets.</small></section>
+<section><h2>Backup</h2><div class="row"><button id="exp">Export backup</button><label>Restore<input id="imp" type="file" accept=".json"></label></div><small>The backup file is not encrypted. Keep it somewhere private.</small></section>
+<script src="app.js"></script></body></html>
