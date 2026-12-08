@@ -18,10 +18,12 @@ getK.onclick=async()=>{await count();const need=TITLES.filter(t=>!arts.some(a=>a
  if(!confirm(`Download ${need.length} Wikipedia articles (about 10 MB)? Keep the app open.`))return;getK.disabled=true;let n=0,bad=0;
  for(const t of need){status.textContent=`Downloading ${++n} of ${need.length}`;try{const r=await fetch('https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&redirects=1&prop=extracts|revisions|info&explaintext=1&rvprop=ids&inprop=url&titles='+encodeURIComponent(t));const p=(await r.json()).query.pages[0];if(!p.extract)throw 0;await tx('readwrite',s=>s.put({title:p.title,ask:t,text:p.extract,rev:p.revisions[0].revid,url:p.fullurl,saved:key(new Date())}))}catch{bad++}await new Promise(r=>setTimeout(r,200))}
  getK.disabled=false;await count();if(bad)status.textContent+=` ${bad} failed; tap again to retry.`};
+const size=el('select','',el('label','Model',setup));[['3B','Strong: Llama 3.2 3B'],['1B','Light: Llama 3.2 1B']].forEach(([v,n])=>el('option',n,size).value=v);size.value=localStorage.getItem('bc-size')||'3B';getM.before(size.parentElement);
+size.onchange=()=>{localStorage.setItem('bc-size',size.value);localStorage.removeItem('bc-model');engine?.unload();engine=null;count()};
 async function model(){if(engine)return;const a=await navigator.gpu?.requestAdapter();if(!a)throw new Error('WebGPU is not available.');
  const lib=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm');
- engine=await lib.CreateMLCEngine(`Llama-3.2-1B-Instruct-q4f${a.features.has('shader-f16')?16:32}_1-MLC`,{initProgressCallback:p=>status.textContent=p.text})}
-getM.onclick=async()=>{if(!localStorage.getItem('bc-model')&&!confirm('First time downloads roughly 700 MB or more. Use Wi-Fi. Continue?'))return;getM.disabled=true;try{await model();localStorage.setItem('bc-model','1');await count()}catch(e){status.textContent='Model failed to load: '+e.message}getM.disabled=false};
+ engine=await lib.CreateMLCEngine(`Llama-3.2-${size.value}-Instruct-q4f${a.features.has('shader-f16')?16:32}_1-MLC`,{initProgressCallback:p=>status.textContent=p.text})}
+getM.onclick=async()=>{if(!localStorage.getItem('bc-model')&&!confirm('First time downloads up to about 2 GB. Use Wi-Fi. Continue?'))return;getM.disabled=true;try{await model();localStorage.setItem('bc-model','1');await count()}catch(e){status.textContent='Model failed to load: '+e.message}getM.disabled=false};
 const STOP=new Set('what how does the and are is for with about can you your my why when which should tell explain me do of to in a an i'.split(' '));
 function retrieve(text){const words=[...new Set(text.toLowerCase().match(/[a-z]{3,}/g)||[])].filter(w=>!STOP.has(w));if(!words.length)return[];const out=[];
  for(const a of arts){const t=a.title.toLowerCase(),boost=words.filter(w=>t.includes(w)).length*3;
